@@ -2183,7 +2183,7 @@ body.r-admin .dh-comp{display:none}
 <script>
 // TAMBAHAN BARU: penanda build tampilan, untuk memastikan HP & PC memuat file yang sama
 (function(){var v=document.getElementById('version');if(!v||!v.parentNode||document.getElementById('buildTag'))return;
-var t=document.createElement('span');t.id='buildTag';t.className='userlabel';t.textContent='UI 22/11-c · Supabase';v.parentNode.insertAdjacentElement('afterend',t);})();
+var t=document.createElement('span');t.id='buildTag';t.className='userlabel';t.textContent='UI 04/12-d · Supabase';v.parentNode.insertAdjacentElement('afterend',t);})();
 </script>
 
 <style id="headerHP">
@@ -2316,6 +2316,14 @@ body.r-pemilik .pos-edit{display:none!important}
 .inv-paper.narrow .inv-pay{grid-template-columns:82px minmax(0,1fr) 92px}
 .inv-paper.narrow .inv-pay .m{display:none}
 .inv-paper.narrow .inv-sign{gap:14px}
+
+.pos-bar .l-hp{display:none}
+@media(max-width:760px){
+  .pos-bar .l-pc{display:none}.pos-bar .l-hp{display:inline}
+  .pos-bar>.btn:first-child{order:-2}
+  .pos-bar .b-hp{order:-1}
+  .pos-bar .b-a4{background:#fff!important;color:var(--lagoon-d)!important;border:1.5px solid var(--lagoon)!important}
+}
 
 @media print{
   @page{size:A4;margin:12mm}
@@ -2479,10 +2487,10 @@ GROUP.pos='pos';TITLE.pos='POS Penjualan';
   ov.innerHTML=
 '<div class="pos-bar no-print">'+
  '<button class="btn secondary" type="button" onclick="posTutup()">&larr; Kembali</button>'+
- '<button class="btn primary" type="button" onclick="posCetak()">Cetak / PDF</button>'+
- '<button class="btn primary" type="button" onclick="posJpg()">Simpan JPG</button>'+
- '<button class="btn primary" type="button" onclick="posCetakHp()" title="Invoice ukuran HP (lebar 10 cm)">Cetak HP</button>'+
- '<button class="btn primary" type="button" onclick="posJpgHp()" title="Gambar invoice ukuran HP">JPG HP</button>'+
+ '<button class="btn primary b-a4" type="button" onclick="posCetak()"><span class="l-pc">Cetak / PDF</span><span class="l-hp">PDF A4</span></button>'+
+ '<button class="btn primary b-a4" type="button" onclick="posJpg()"><span class="l-pc">Simpan JPG</span><span class="l-hp">JPG A4</span></button>'+
+ '<button class="btn primary b-hp" type="button" onclick="posCetakHp()" title="Invoice ukuran HP (lebar 10 cm)"><span class="l-pc">Cetak HP</span><span class="l-hp">Cetak / PDF</span></button>'+
+ '<button class="btn primary b-hp" type="button" onclick="posJpgHp()" title="Gambar invoice ukuran HP"><span class="l-pc">JPG HP</span><span class="l-hp">Simpan JPG</span></button>'+
  '<button class="btn primary" type="button" onclick="posWa()">WhatsApp</button>'+
  '<span class="gap"></span>'+
  '<button class="btn secondary pos-edit" id="pvBtnBayar" type="button" onclick="posFormBayar(\'bayar\')">+ Pembayaran</button>'+
@@ -3307,6 +3315,75 @@ window.posWa=function(){
   body.hal-printing input,body.hal-printing select,body.hal-printing textarea{border:0!important;border-bottom:1px solid #dfc2b8!important;border-radius:0!important;background:transparent!important;padding:3px 0!important;min-height:0!important;font-size:11px!important;color:#2e1a1f;appearance:none;-webkit-appearance:none;resize:none;height:auto!important}
   body.hal-printing details>summary{display:none}
 }
+
+@media print{
+  body.hal-printing table tr td.prt-skip,body.hal-printing table tr th.prt-skip,body.hal-printing table tr td .btn,body.hal-printing table tr td button{display:none!important}
+}
+/* ===== CETAK VERSI HP: halaman sempit (seukuran layar HP), tabel jadi kartu, huruf lebih besar ===== */
+@media print{
+  body.hal-printing.hal-hp{font-size:12px!important;line-height:1.45!important}
+  body.hal-printing.hal-hp #prtFoot{display:none!important}
+  body.hal-printing.hal-hp #prtHead{margin:0 0 10px}
+  body.hal-printing.hal-hp .ph-bar{flex-wrap:wrap;gap:8px;padding:10px 12px;border-radius:9px 9px 0 0}
+  body.hal-printing.hal-hp .ph-logo{width:32px;height:32px}
+  body.hal-printing.hal-hp .ph-co b{font-size:13px}
+  body.hal-printing.hal-hp .ph-co span{font-size:8.5px}
+  body.hal-printing.hal-hp .ph-doc{flex:1 0 100%;text-align:left;border-top:1px solid rgba(240,200,184,.35);padding-top:6px}
+  body.hal-printing.hal-hp .ph-doc b{font-size:16px}
+  body.hal-printing.hal-hp .ph-meta{flex-direction:column;gap:2px;font-size:10px}
+
+  body.hal-printing.hal-hp .panel h3{font-size:13px}
+  body.hal-printing.hal-hp .cards{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}
+  body.hal-printing.hal-hp .card .label{font-size:10px!important}
+  body.hal-printing.hal-hp .card .value{font-size:14px!important;overflow-wrap:anywhere}
+  body.hal-printing.hal-hp .twocol,body.hal-printing.hal-hp .grid{grid-template-columns:1fr!important}
+
+  /* laporan berbentuk baris (laba rugi, neraca) */
+  body.hal-printing.hal-hp .stmt{padding:2px 10px 6px!important}
+  body.hal-printing.hal-hp .srow{grid-template-columns:30px minmax(0,1fr) auto 38px!important;font-size:11.5px!important;gap:5px!important}
+  body.hal-printing.hal-hp .srow.nopct{grid-template-columns:30px minmax(0,1fr) auto!important}
+  body.hal-printing.hal-hp .srow.tot,body.hal-printing.hal-hp .srow.big{grid-template-columns:minmax(0,1fr) auto 38px!important}
+  body.hal-printing.hal-hp .srow.nopct.tot,body.hal-printing.hal-hp .srow.nopct.big{grid-template-columns:minmax(0,1fr) auto!important}
+  body.hal-printing.hal-hp .srow.big{font-size:12.5px!important}
+
+  /* tabel biasa -> kartu */
+  body.hal-printing.hal-hp table:not(.keep),body.hal-printing.hal-hp table:not(.keep) tbody{display:block!important;width:100%!important;background:transparent!important}
+  body.hal-printing.hal-hp table:not(.keep) thead{display:none!important}
+  body.hal-printing.hal-hp table:not(.keep) tr{display:block!important;border:1px solid #ecd5cd!important;border-left:3px solid #8a2e44!important;border-radius:8px!important;padding:4px 10px!important;margin:0 0 6px!important;background:#fff!important}
+  body.hal-printing.hal-hp table:not(.keep) tbody tr:nth-child(even){background:#fcf5f2!important}
+  body.hal-printing.hal-hp table:not(.keep) td{display:flex!important;justify-content:space-between;align-items:flex-start;gap:10px;width:auto!important;border:0!important;padding:3px 0!important;text-align:right!important;font-size:11.5px!important;background:transparent!important;overflow-wrap:anywhere}
+  body.hal-printing.hal-hp table:not(.keep) td+td{border-top:1px dashed #f0e0d9!important}
+  body.hal-printing.hal-hp table:not(.keep) td::before{display:block!important;content:attr(data-label)!important;flex-shrink:0;font-weight:700;color:#8a6e70;text-align:left;font-size:10.5px}
+  body.hal-printing.hal-hp table:not(.keep) td:not([data-label])::before,body.hal-printing.hal-hp table:not(.keep) td[data-label=""]::before{display:none!important}
+  body.hal-printing.hal-hp table:not(.keep) td.num{font-weight:700;color:#4a1624;white-space:normal}
+  body.hal-printing.hal-hp table:not(.keep) td.empty{display:block!important;text-align:center!important}
+  body.hal-printing.hal-hp table:not(.keep) td.empty::before{display:none!important}
+
+  /* kartu jurnal */
+  body.hal-printing.hal-hp table.entrytable tr{display:grid!important;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;row-gap:1px;padding:7px 10px!important}
+  body.hal-printing.hal-hp table.entrytable tr td{display:block!important;padding:0!important;text-align:left!important;border:0!important}
+  body.hal-printing.hal-hp table.entrytable tr td::before{display:none!important}
+  body.hal-printing.hal-hp table.entrytable tr td.c-tgl{grid-column:1;grid-row:1;font-size:10px!important;color:#8a6e70}
+  body.hal-printing.hal-hp table.entrytable tr td.c-opr{display:none!important}
+  body.hal-printing.hal-hp table.entrytable tr td.c-jml{grid-column:2;grid-row:1/3;align-self:center;text-align:right!important;font-size:12.5px!important;font-weight:800;color:#4a1624}
+  body.hal-printing.hal-hp table.entrytable tr td.c-ket{grid-column:1;grid-row:2;font-weight:700;font-size:11.5px!important}
+  body.hal-printing.hal-hp table.entrytable tr td.c-deb,body.hal-printing.hal-hp table.entrytable tr td.c-kre{grid-column:1/-1;font-size:10.5px!important;color:#553840}
+  body.hal-printing.hal-hp table.entrytable tr td.c-deb{grid-row:3}
+  body.hal-printing.hal-hp table.entrytable tr td.c-kre{grid-row:4}
+  body.hal-printing.hal-hp table.entrytable tr td.c-deb::before,body.hal-printing.hal-hp table.entrytable tr td.c-kre::before{display:inline-block!important;width:14px;font-weight:800;color:#8a2e44}
+  body.hal-printing.hal-hp table.entrytable tr td.c-deb::before{content:'D'!important}
+  body.hal-printing.hal-hp table.entrytable tr td.c-kre::before{content:'K'!important}
+  body.hal-printing.hal-hp .mob{display:inline!important}
+  body.hal-printing.hal-hp table.entrytable tr td.c-deb,body.hal-printing.hal-hp table.entrytable tr td.c-kre{display:flex!important;align-items:flex-start}
+  body.hal-printing.hal-hp table.entrytable tr td.c-deb::before,body.hal-printing.hal-hp table.entrytable tr td.c-kre::before{flex:0 0 14px}
+  body.hal-printing.hal-hp table.entrytable tr td .akl{flex:1 1 auto}
+  body.hal-printing.hal-hp table tr td.prt-skip,body.hal-printing.hal-hp table tr th.prt-skip,body.hal-printing.hal-hp table tr td.act,body.hal-printing.hal-hp table tr td.c-act,body.hal-printing.hal-hp .prt-skip,body.hal-printing.hal-hp button,body.hal-printing.hal-hp .btn{display:none!important}
+
+  /* tabel lebar (posting, komparasi): tetap tabel, dirapatkan */
+  body.hal-printing.hal-hp table.keep{font-size:8.5px!important}
+  body.hal-printing.hal-hp table.keep th{font-size:8px!important;padding:3px 3px!important;white-space:normal}
+  body.hal-printing.hal-hp table.keep td{padding:3px 3px!important}
+}
 </style>
 
 <div id="prtHead" aria-hidden="true">
@@ -3328,6 +3405,8 @@ if(typeof $==='undefined'||typeof rpc!=='function'||!document.querySelector('.co
 const SKIP={laporan:1,lainnya:1,input:1,pos:1};      /* menu hub, form input, dan POS (punya cetak sendiri) */
 const META={jurnal:1,bukubesar:1,posting:1,labarugi:1,neraca:1,komparasi:1,opname:1};
 const LANDSCAPE={jurnal:1,bukubesar:1,komparasi:1};
+const LEBAR_HP={posting:150,komparasi:170};             /* lebar kertas (mm) versi HP untuk tabel yang memang lebar */
+function modeHp(){try{return window.matchMedia('(max-width:760px)').matches;}catch(e){return window.innerWidth<=760;}}
 const KEEP_FORM={profil:1};                            /* panel form yang memang isinya ingin dicetak */
 const ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg>';
 let sibuk=false;
@@ -3406,14 +3485,18 @@ function cetakHalaman(id,btn){
     $('prtCetak').textContent='Dicetak '+waktu;
     $('prtFootL').textContent=nama+(peran?' \u00b7 '+peran:'');
     pg.insertBefore($('prtHead'),pg.firstChild);
+    const hp=modeHp();
     const st=document.createElement('style');st.id='cetakPage';
-    st.textContent='@page{size:A4 '+(LANDSCAPE[id]?'landscape':'portrait')+';margin:12mm 12mm 16mm;@bottom-right{content:"Hal " counter(page) " dari " counter(pages);font:9px Arial,sans-serif;color:#8a6e70}}';
-    document.head.appendChild(st);
+    st.textContent=hp
+      ?'@page{size:'+(LEBAR_HP[id]||100)+'mm 178mm;margin:6mm 5mm 9mm;@bottom-center{content:"Hal " counter(page) " / " counter(pages);font:8px Arial,sans-serif;color:#8a6e70}}'
+      :'@page{size:A4 '+(LANDSCAPE[id]?'landscape':'portrait')+';margin:12mm 12mm 16mm;@bottom-right{content:"Hal " counter(page) " dari " counter(pages);font:9px Arial,sans-serif;color:#8a6e70}}';
+    document.body.appendChild(st);   /* di akhir body supaya mengalahkan @page A4 bawaan POS */
     document.body.classList.add('hal-printing');
+    if(hp)document.body.classList.add('hal-hp');
     let selesai=false;
     const done=()=>{
       if(selesai)return;selesai=true;
-      document.body.classList.remove('hal-printing');
+      document.body.classList.remove('hal-printing','hal-hp');
       const e=$('cetakPage');if(e)e.remove();
       s.tandai.forEach(el=>el.classList.remove('prt-skip'));
       document.body.appendChild($('prtHead'));
