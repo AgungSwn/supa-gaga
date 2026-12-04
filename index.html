@@ -46,6 +46,10 @@
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#4a1624">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="GAGANATAMA">
 <title>PT Gaganatama Mitra Sejahtera - Akuntansi</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2183,7 +2187,7 @@ body.r-admin .dh-comp{display:none}
 <script>
 // TAMBAHAN BARU: penanda build tampilan, untuk memastikan HP & PC memuat file yang sama
 (function(){var v=document.getElementById('version');if(!v||!v.parentNode||document.getElementById('buildTag'))return;
-var t=document.createElement('span');t.id='buildTag';t.className='userlabel';t.textContent='UI 04/12-d · Supabase';v.parentNode.insertAdjacentElement('afterend',t);})();
+var t=document.createElement('span');t.id='buildTag';t.className='userlabel';t.textContent='UI 05/12-e · Supabase';v.parentNode.insertAdjacentElement('afterend',t);})();
 </script>
 
 <style id="headerHP">
@@ -2965,6 +2969,15 @@ function hpSiapkan(){
 }
 window.posCetakHp=function(){
   const el=hpSiapkan();if(!el)return;
+  if(window.hpPdf&&hpPdf.hp()){
+    const w0=$('posHpWrap');w0.classList.add('ukur');busy(true);
+    const beres=()=>{w0.classList.remove('ukur');busy(false);};
+    setTimeout(()=>{
+      hpPdf.buat(el,{lebarMm:100,margin:[0,0,0,0],satuHalaman:true}).then(b=>{beres();hpPdf.tawarkan(b,P.det.no+'.pdf');})
+      .catch(e=>{beres();notice('Gagal membuat PDF: '+((e&&e.message)||e)+'. Gunakan Simpan JPG.',true);});
+    },60);
+    return;
+  }
   const w=$('posHpWrap');w.classList.add('ukur');
   const tinggiMm=Math.ceil(el.getBoundingClientRect().height*25.4/96)+2;
   w.classList.remove('ukur');
@@ -3222,6 +3235,178 @@ window.posWa=function(){
 })();
 </script>
 
+
+<!-- ======================= PDF VERSI HP (dibuat di perangkat, tidak lewat dialog cetak) ======================= -->
+<style id="hpPdfCss">
+#hpPdfOv{position:fixed;inset:0;z-index:9999;background:rgba(46,26,31,.55);display:none;align-items:center;justify-content:center;padding:20px}
+#hpPdfOv.on{display:flex}
+#hpPdfOv .bx{background:#fff;border-radius:16px;padding:20px 18px 16px;width:100%;max-width:360px;box-shadow:0 18px 50px rgba(46,26,31,.35);text-align:center}
+#hpPdfOv .ic{width:54px;height:54px;margin:0 auto 8px;border-radius:14px;background:#f3e0d8;color:#8a2e44;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px}
+#hpPdfOv h4{margin:0 0 4px;font-size:17px;color:#4a1624}
+#hpPdfOv p{margin:0 0 14px;font-size:13px;color:#8a6e70;overflow-wrap:anywhere}
+#hpPdfOv .bt{display:flex;flex-direction:column;gap:8px}
+#hpPdfOv .bt a,#hpPdfOv .bt button{display:block;width:100%;box-sizing:border-box;min-height:46px;padding:12px;border-radius:11px;font:700 15px 'Poppins',system-ui,sans-serif;text-decoration:none;cursor:pointer;border:1.5px solid #8a2e44}
+#hpPdfOv .p1{background:#8a2e44;color:#fff}
+#hpPdfOv .p2{background:#fff;color:#8a2e44}
+#hpPdfOv .p3{background:transparent;color:#8a6e70;border-color:transparent!important}
+body.hal-snap{background:#fff!important}
+body.hal-snap .page.active{width:var(--snapw,380px)!important;max-width:none!important;min-width:0!important;padding:0 0 6px!important;margin:0!important;background:#fff!important;box-sizing:border-box}
+</style>
+<script id="hpPdfJs">
+(function(){
+'use strict';
+const H2C='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+const SEL='#prtHead,.ph-meta,tr,.srow,.shead,.stmt,.card,.cards,.strip,.panel,.panel>h3,.stk-row,.stk-tot,.hp-it,.hp-r,.hp-box,.hp-foot';
+const id=x=>document.getElementById(x);
+const tunggu=ms=>new Promise(r=>setTimeout(r,ms));
+function hp(){try{return window.matchMedia('(max-width:760px)').matches;}catch(e){return window.innerWidth<=760;}}
+function muatH2c(){return new Promise((ok,no)=>{
+  if(window.html2canvas)return ok();
+  const s=document.createElement('script');s.src=H2C;s.onload=()=>ok();
+  s.onerror=()=>no(new Error('Modul PDF tidak dapat dimuat (periksa koneksi internet)'));
+  document.head.appendChild(s);
+});}
+/* Salin aturan cetak (body.hal-printing ...) menjadi aturan layar (body.hal-snap ...) supaya bisa difoto */
+let snapSiap=false;
+function pasangSnapCss(){
+  if(snapSiap)return;
+  const out=[];
+  const jalan=rules=>{for(const r of rules){
+    if(r.media&&/print/.test(r.media.mediaText)&&r.cssRules){for(const x of r.cssRules){if(x.selectorText&&x.selectorText.indexOf('hal-printing')>=0)out.push(x.cssText.replace(/\.hal-printing/g,'.hal-snap'));}}
+  }};
+  for(const sh of document.styleSheets){try{jalan(sh.cssRules);}catch(e){}}
+  const st=document.createElement('style');st.id='halSnapCss';st.textContent=out.join('\n');
+  const ref=id('hpPdfCss');
+  document.body.appendChild(st);
+  if(ref)document.body.appendChild(ref);       /* aturan lebar halaman tetap paling akhir */
+  snapSiap=true;
+}
+/* Tentukan titik potong halaman supaya baris/kartu tidak terbelah */
+function potong(el,tinggiHal){
+  const r0=el.getBoundingClientRect(),H=Math.ceil(r0.height);
+  const c=[];
+  el.querySelectorAll(SEL).forEach(n=>{const r=n.getBoundingClientRect();if(r.height>0){c.push(Math.round(r.top-r0.top));c.push(Math.ceil(r.bottom-r0.top)+1);}});
+  c.sort((a,b)=>a-b);
+  const hasil=[];let a=0;
+  while(a<H-2){
+    const batas=a+tinggiHal;
+    if(batas>=H){hasil.push([a,H]);break;}
+    let b=0;for(const y of c){if(y>a+tinggiHal*0.45&&y<=batas)b=y;}
+    if(!b)b=Math.floor(batas);
+    hasil.push([a,b]);a=b;
+  }
+  return hasil.length?hasil:[[0,H]];
+}
+function keJpeg(cv){return new Promise((ok,no)=>cv.toBlob(b=>{if(!b)return no(new Error('Gagal membuat gambar'));b.arrayBuffer().then(x=>ok(new Uint8Array(x)),no);},'image/jpeg',0.88));}
+/* PDF sederhana: satu gambar JPEG per halaman */
+function pdfDariJpeg(hal){
+  const enc=new TextEncoder(),parts=[],off=[];let len=0;
+  const put=x=>{const b=typeof x==='string'?enc.encode(x):x;parts.push(b);len+=b.length;};
+  const obj=(n,isi)=>{off[n]=len;put(n+' 0 obj\n'+isi+'\nendobj\n');};
+  put('%PDF-1.4\n');put(new Uint8Array([37,226,227,207,211,10]));
+  const n=hal.length;
+  obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2,'<< /Type /Pages /Count '+n+' /Kids ['+hal.map((p,i)=>(3+3*i)+' 0 R').join(' ')+'] >>');
+  hal.forEach((p,i)=>{
+    const W=(p.mmW*72/25.4).toFixed(2),Hh=(p.mmH*72/25.4).toFixed(2),pid=3+3*i;
+    obj(pid,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+W+' '+Hh+'] /Resources << /XObject << /Im'+i+' '+(pid+2)+' 0 R >> >> /Contents '+(pid+1)+' 0 R >>');
+    const cs='q '+W+' 0 0 '+Hh+' 0 0 cm /Im'+i+' Do Q';
+    obj(pid+1,'<< /Length '+cs.length+' >>\nstream\n'+cs+'\nendstream');
+    off[pid+2]=len;
+    put((pid+2)+' 0 obj\n<< /Type /XObject /Subtype /Image /Width '+p.w+' /Height '+p.h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+p.bytes.length+' >>\nstream\n');
+    put(p.bytes);put('\nendstream\nendobj\n');
+  });
+  const tot=3+3*n,xref=len;
+  let x='xref\n0 '+tot+'\n0000000000 65535 f \n';
+  for(let k=1;k<tot;k++)x+=String(off[k]).padStart(10,'0')+' 00000 n \n';
+  put(x+'trailer\n<< /Size '+tot+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');
+  return new Blob(parts,{type:'application/pdf'});
+}
+/* o: {lebarMm, tinggiMm, margin:[atas,kanan,bawah,kiri] mm, satuHalaman, footer} */
+async function buat(el,o){
+  o=Object.assign({lebarMm:100,tinggiMm:178,margin:[6,5,9,5],satuHalaman:false,footer:''},o||{});
+  await muatH2c();
+  try{if(document.fonts&&document.fonts.ready)await document.fonts.ready;}catch(e){}
+  window.scrollTo(0,0);await tunggu(120);
+  /* ikon <use href="#..."> diisi langsung supaya ikut terfoto */
+  const pulih=[];
+  el.querySelectorAll('svg').forEach(sv=>{
+    const u=sv.querySelector(':scope>use');if(!u)return;
+    const ref=(u.getAttribute('href')||u.getAttribute('xlink:href')||'');
+    const sym=ref.charAt(0)==='#'?document.getElementById(ref.slice(1)):null;if(!sym)return;
+    pulih.push([sv,sv.innerHTML,sv.getAttribute('viewBox')]);
+    if(sym.getAttribute('viewBox'))sv.setAttribute('viewBox',sym.getAttribute('viewBox'));
+    sv.innerHTML=sym.innerHTML;
+  });
+  try{return await buatIsi(el,o);}
+  finally{pulih.forEach(([sv,h,vb])=>{sv.innerHTML=h;if(vb===null)sv.removeAttribute('viewBox');else sv.setAttribute('viewBox',vb);});}
+}
+async function buatIsi(el,o){
+  const [mT,mR,mB,mL]=o.margin;
+  const r0=el.getBoundingClientRect(),cssW=r0.width,H=Math.ceil(r0.height);
+  const pxMm=cssW/(o.lebarMm-mL-mR);
+  const tinggiIsi=o.satuHalaman?H:(o.tinggiMm-mT-mB)*pxMm;
+  const irisan=o.satuHalaman?[[0,H]]:potong(el,tinggiIsi);
+  const SC=Math.min(2.5,Math.max(2,window.devicePixelRatio||2));
+  const mmH=o.satuHalaman?(H/pxMm+mT+mB):o.tinggiMm;
+  const Wpx=Math.round(o.lebarMm*pxMm*SC),Hpx=Math.round(mmH*pxMm*SC);
+  /* kelompokkan irisan menjadi potongan besar supaya html2canvas tidak dipanggil terlalu sering */
+  const kel=[];let cur=null;
+  irisan.forEach(s=>{if(cur&&s[1]-cur.a<=3200){cur.b=s[1];cur.s.push(s);}else{cur={a:s[0],b:s[1],s:[s]};kel.push(cur);}});
+  const hal=[];let no=0;
+  for(const k of kel){
+    const r=el.getBoundingClientRect();
+    const cv=await window.html2canvas(el,{scale:SC,backgroundColor:'#ffffff',useCORS:true,logging:false,
+      x:r.left+window.scrollX,y:r.top+window.scrollY+k.a,width:cssW,height:k.b-k.a,
+      windowWidth:document.documentElement.clientWidth,windowHeight:window.innerHeight});
+    for(const s of k.s){
+      no++;
+      const pc=document.createElement('canvas');pc.width=Wpx;pc.height=Hpx;
+      const g=pc.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,Wpx,Hpx);
+      const sy=Math.round((s[0]-k.a)*SC),sh=Math.max(1,Math.min(cv.height-sy,Math.round((s[1]-s[0])*SC)));
+      g.drawImage(cv,0,sy,cv.width,sh,Math.round(mL*pxMm*SC),Math.round(mT*pxMm*SC),Math.round(cssW*SC),sh);
+      if(!o.satuHalaman){
+        g.fillStyle='#8a6e70';g.font=Math.round(8.5*SC)+'px Arial,sans-serif';g.textBaseline='middle';
+        const y=Hpx-Math.round(mB*pxMm*SC/2);
+        g.textAlign='left';if(o.footer)g.fillText(o.footer,Math.round(mL*pxMm*SC),y);
+        g.textAlign='right';g.fillText('Hal '+no+' / '+irisan.length,Wpx-Math.round(mR*pxMm*SC),y);
+      }
+      hal.push({bytes:await keJpeg(pc),w:Wpx,h:Hpx,mmW:o.lebarMm,mmH});
+      pc.width=pc.height=0;
+    }
+    cv.width=cv.height=0;
+    await tunggu(10);
+  }
+  return pdfDariJpeg(hal);
+}
+let urlLama='';
+function tawarkan(blob,nama){
+  let ov=id('hpPdfOv');
+  if(!ov){ov=document.createElement('div');ov.id='hpPdfOv';document.body.appendChild(ov);ov.addEventListener('click',e=>{if(e.target===ov)ov.classList.remove('on');});}
+  if(urlLama){try{URL.revokeObjectURL(urlLama);}catch(e){}}
+  const url=URL.createObjectURL(blob);urlLama=url;
+  let file=null;try{file=new File([blob],nama,{type:'application/pdf'});}catch(e){}
+  const bisaShare=!!(file&&navigator.canShare&&navigator.share&&navigator.canShare({files:[file]}));
+  const kb=blob.size>1048576?(blob.size/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(blob.size/1024))+' KB';
+  ov.innerHTML='<div class="bx"><div class="ic">PDF</div><h4>PDF siap</h4><p></p><div class="bt">'+
+    (bisaShare?'<button type="button" class="p1" id="hpPdfShare">Bagikan / Simpan</button>':'')+
+    '<a class="'+(bisaShare?'p2':'p1')+'" id="hpPdfOpen" target="_blank" rel="noopener">Buka PDF</a>'+
+    '<a class="p2" id="hpPdfDl">Unduh</a>'+
+    '<button type="button" class="p3" id="hpPdfTutup">Tutup</button></div></div>';
+  ov.querySelector('p').textContent=nama+' · '+kb;
+  id('hpPdfOpen').href=url;
+  const dl=id('hpPdfDl');dl.href=url;dl.download=nama;
+  id('hpPdfTutup').onclick=()=>ov.classList.remove('on');
+  if(bisaShare)id('hpPdfShare').onclick=()=>{navigator.share({files:[file],title:nama}).catch(()=>{});};
+  ov.classList.add('on');
+}
+function namaFile(s){
+  let t='';try{t=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Makassar'});}catch(e){t=new Date().toISOString().slice(0,10);}
+  return String(s||'Laporan').replace(/[^A-Za-z0-9 _.-]+/g,' ').trim().replace(/\s+/g,'_')+'_'+t+'.pdf';
+}
+window.hpPdf={hp,buat,tawarkan,pasangSnapCss,namaFile};
+})();
+</script>
 
 <!-- ======================= CETAK PDF PER HALAMAN ======================= -->
 <style id="cetakCss">
@@ -3486,6 +3671,28 @@ function cetakHalaman(id,btn){
     $('prtFootL').textContent=nama+(peran?' \u00b7 '+peran:'');
     pg.insertBefore($('prtHead'),pg.firstChild);
     const hp=modeHp();
+    if(hp&&window.hpPdf){
+      /* HP: PDF dibuat langsung di perangkat (Safari iPhone mengabaikan ukuran kertas di dialog cetak) */
+      hpPdf.pasangSnapCss();
+      const lebar=LEBAR_HP[id]||100;
+      pg.style.setProperty('--snapw',Math.round(380*(lebar-10)/90)+'px');
+      document.body.classList.add('hal-snap','hal-hp');
+      if(typeof busy==='function')busy(true);
+      const beres=()=>{
+        if(typeof busy==='function')busy(false);
+        document.body.classList.remove('hal-snap','hal-hp');
+        pg.style.removeProperty('--snapw');
+        s.tandai.forEach(el=>el.classList.remove('prt-skip'));
+        document.body.appendChild($('prtHead'));
+        lepas();
+        if(perluPulih){try{loadJurnal(false);}catch(e){}}
+      };
+      setTimeout(()=>{
+        hpPdf.buat(pg,{lebarMm:lebar,footer:nama}).then(blob=>{beres();hpPdf.tawarkan(blob,hpPdf.namaFile(judul));})
+        .catch(e=>{beres();if(typeof notice==='function')notice('Gagal membuat PDF: '+((e&&e.message)||e),true);});
+      },60);
+      return;
+    }
     const st=document.createElement('style');st.id='cetakPage';
     st.textContent=hp
       ?'@page{size:'+(LEBAR_HP[id]||100)+'mm 178mm;margin:6mm 5mm 9mm;@bottom-center{content:"Hal " counter(page) " / " counter(pages);font:8px Arial,sans-serif;color:#8a6e70}}'
