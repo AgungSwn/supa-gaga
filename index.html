@@ -2198,7 +2198,7 @@ body.r-admin .dh-comp{display:none}
 <script>
 // TAMBAHAN BARU: penanda build tampilan, untuk memastikan HP & PC memuat file yang sama
 (function(){var v=document.getElementById('version');if(!v||!v.parentNode||document.getElementById('buildTag'))return;
-var t=document.createElement('span');t.id='buildTag';t.className='userlabel';t.textContent='UI 05/12-k · Supabase';v.parentNode.insertAdjacentElement('afterend',t);})();
+var t=document.createElement('span');t.id='buildTag';t.className='userlabel';t.textContent='UI 05/12-l · Supabase';v.parentNode.insertAdjacentElement('afterend',t);})();
 </script>
 
 <style id="headerHP">
@@ -3268,6 +3268,7 @@ window.posWa=function(){
 #lmBody .lm-arus{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap;background:#f0f0f0;color:#666}
 #lmBody .lm-arus.Masuk{background:#dff3e6;color:#0b7a35}
 #lmBody .lm-arus.Keluar{background:#fbe3e1;color:#b91c1c}
+#lmBody tr.lm-grp td{background:#f3e7e5;font-weight:700;color:#5a2f29}
 #lmBody .lm-lawan{display:block;font-size:11px;margin-top:3px}
 #lmBody .lm-note{font-size:12.5px;color:var(--muted);margin:8px 2px}
 </style>
@@ -3342,7 +3343,9 @@ function renderDetail(k){
   const r=(lbl,v,cls)=>`<div class="srow nopct${cls?' '+cls:''}"><span class="sk"></span><span class="sn">${lbl}</span><span class="sv${v<0?' neg':''}">${nfmt(v)}</span></div>`;
   const t=(lbl,v,cls)=>`<div class="srow nopct ${cls||'tot'}"><span></span><span>${lbl}</span><span class="sv${v<0?' neg':''}">${cls==='big'?rpx(v):nfmt(v)}</span></div>`;
   $('lmSub').textContent=m.nama+(m.pembeli?' · '+m.pembeli:'');
-  const rin=(m.rincian||[]).map(x=>`<tr><td data-label="Tanggal">${e(tgl(x.tgl))}</td><td data-label="Jurnal">${e(x.id)}</td><td data-label="Akun">${e(x.akun)} ${e(x.namaAkun||'')}</td><td data-label="Keterangan">${e(x.ket)}${x.bagi>1?` <small class="muted">(dibagi ${x.bagi})</small>`:''}</td><td data-label="Kategori">${e(x.kat)}</td><td data-label="Kas"><span class="lm-arus ${e(x.arus||'Non-kas')}">${x.arus==='Masuk'?'\u2193 Masuk':x.arus==='Keluar'?'\u2191 Keluar':'Non-kas'}</span>${x.lawan?`<small class="muted lm-lawan">lawan: ${e(x.lawan)}</small>`:''}</td><td class="num" data-label="Nilai">${nfmt(x.nilai)}</td></tr>`).join('');
+  const _rRow=x=>`<tr><td data-label="Tanggal">${e(tgl(x.tgl))}</td><td data-label="Jurnal">${e(x.id)}</td><td data-label="Akun">${e(x.akun)} ${e(x.namaAkun||'')}</td><td data-label="Keterangan">${e(x.ket)}${x.bagi>1?` <small class="muted">(dibagi ${x.bagi})</small>`:''}</td><td data-label="Kategori">${e(x.kat)}</td><td data-label="Kas"><span class="lm-arus ${e(x.arus||'Non-kas')}">${x.arus==='Masuk'?'\u2193 Masuk':x.arus==='Keluar'?'\u2191 Keluar':'Non-kas'}</span>${x.lawan?`<small class="muted lm-lawan">lawan: ${e(x.lawan)}</small>`:''}</td><td class="num" data-label="Nilai">${nfmt(x.nilai)}</td></tr>`;
+  const _grp=[['Masuk','Uang masuk'],['Keluar','Uang keluar'],['Non-kas','Non-kas']];
+  const rin=_grp.map(([k,lbl])=>{const xs=(m.rincian||[]).filter(x=>(x.arus||'Non-kas')===k);if(!xs.length)return '';const tot=xs.reduce((a,x)=>a+(+x.nilai||0),0);return `<tr class="lm-grp"><td colspan="6">${lbl} (${xs.length})</td><td class="num">${nfmt(tot)}</td></tr>`+xs.map(_rRow).join('');}).join('');
   const alo=(m.alokasi||[]).map(x=>`<tr><td data-label="Bulan">${e(bln(x.bln))}</td><td class="num" data-label="Bagian mesin ini">${nfmt(x.nilai)}</td></tr>`).join('');
   $('lmBody').innerHTML=`
     <div class="actions no-print" style="margin:0 0 10px"><button type="button" class="btn secondary sm" onclick="lmDaftar()">← Semua mesin</button></div>
