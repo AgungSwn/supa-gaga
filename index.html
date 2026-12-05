@@ -2198,7 +2198,7 @@ body.r-admin .dh-comp{display:none}
 <script>
 // TAMBAHAN BARU: penanda build tampilan, untuk memastikan HP & PC memuat file yang sama
 (function(){var v=document.getElementById('version');if(!v||!v.parentNode||document.getElementById('buildTag'))return;
-var t=document.createElement('span');t.id='buildTag';t.className='userlabel';t.textContent='UI 05/12-i · Supabase';v.parentNode.insertAdjacentElement('afterend',t);})();
+var t=document.createElement('span');t.id='buildTag';t.className='userlabel';t.textContent='UI 05/12-j · Supabase';v.parentNode.insertAdjacentElement('afterend',t);})();
 </script>
 
 <style id="headerHP">
@@ -2984,7 +2984,7 @@ window.posCetakHp=function(){
     const w0=$('posHpWrap');w0.classList.add('ukur');busy(true);
     const beres=()=>{w0.classList.remove('ukur');busy(false);};
     setTimeout(()=>{
-      hpPdf.buat(el,{lebarMm:100,margin:[0,0,0,0],satuHalaman:true}).then(b=>{beres();hpPdf.tawarkan(b,P.det.no+'.pdf');})
+      hpPdf.buat(el,{lebarMm:100,margin:[0,0,0,0],satuHalaman:true}).then(b=>{beres();hpPdf.tawarkan(b,'GMS-Invoice '+P.det.no+'.pdf');})
       .catch(e=>{beres();notice('Gagal membuat PDF: '+((e&&e.message)||e)+'. Gunakan Simpan JPG.',true);});
     },60);
     return;
@@ -2996,13 +2996,14 @@ window.posCetakHp=function(){
   st.textContent='@page{size:100mm '+Math.max(tinggiMm,120)+'mm!important;margin:0!important}';
   document.body.appendChild(st);
   document.body.classList.add('hp-printing');
-  const done=()=>{document.body.classList.remove('hp-printing');const e=$('hpPage');if(e)e.remove();window.removeEventListener('afterprint',done);};
+  const tl=document.title;document.title='GMS-Invoice '+P.det.no;
+  const done=()=>{document.title=tl;document.body.classList.remove('hp-printing');const e=$('hpPage');if(e)e.remove();window.removeEventListener('afterprint',done);};
   window.addEventListener('afterprint',done);
   setTimeout(()=>{try{window.print();}catch(e){notice('Cetak tidak tersedia di peramban ini.',true);}setTimeout(done,1500);},80);
 };
 window.posJpgHp=function(){
   const el=hpSiapkan();if(!el)return;
-  const nama=P.det.no+'_HP.jpg',w=$('posHpWrap');
+  const nama='GMS-Invoice '+P.det.no+' HP.jpg',w=$('posHpWrap');
   const go=()=>{
     busy(true);w.classList.add('ukur');
     window.html2canvas(el,{scale:3,backgroundColor:'#ffffff',useCORS:true})
@@ -3184,7 +3185,8 @@ window.posEdit=function(){
 window.posCetak=function(){
   const p=$('posInvPaper'),nar=p.classList.contains('narrow');
   p.classList.remove('narrow');document.body.classList.add('pos-printing');
-  const done=()=>{document.body.classList.remove('pos-printing');if(nar)p.classList.add('narrow');window.removeEventListener('afterprint',done);};
+  const tl=document.title;document.title='GMS-Invoice '+((typeof P!=='undefined'&&P.det&&P.det.no)||'');
+  const done=()=>{document.title=tl;document.body.classList.remove('pos-printing');if(nar)p.classList.add('narrow');window.removeEventListener('afterprint',done);};
   window.addEventListener('afterprint',done);
   setTimeout(()=>{try{window.print();}catch(e){notice('Cetak tidak tersedia di peramban ini.',true);}setTimeout(done,1500);},60);
 };
@@ -3195,7 +3197,7 @@ function tampilGambar(url,nama){
 }
 window.posJpg=function(){
   const el=$('posInvPaper');if(!el||!P.det)return;
-  const nama=P.det.no+'.jpg';
+  const nama='GMS-Invoice '+P.det.no+'.jpg';
   const qb=$('posQrBox');if(qb&&!qb.firstChild){notice('QR masih dimuat, coba lagi sebentar.',true);return;}
   const go=()=>{
     busy(true);
@@ -3531,11 +3533,14 @@ function tawarkan(blob,nama){
   if(bisaShare)id('hpPdfShare').onclick=()=>{navigator.share({files:[file],title:nama}).catch(()=>{});};
   ov.classList.add('on');
 }
-function namaFile(s){
-  let t='';try{t=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Makassar'});}catch(e){t=new Date().toISOString().slice(0,10);}
-  return String(s||'Laporan').replace(/[^A-Za-z0-9 _.-]+/g,' ').trim().replace(/\s+/g,'_')+'_'+t+'.pdf';
+function gmsJudul(s){
+  let y='';try{y=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Makassar'}).slice(0,4);}catch(e){y=String(new Date().getFullYear());}
+  s=String(s||'Laporan').replace(/[^A-Za-z0-9 _.-]+/g,' ').replace(/\s+/g,' ').trim();
+  return 'GMS-'+s+(/\b20\d\d\b/.test(s)?'':' '+y);
 }
-window.hpPdf={hp,buat,tawarkan,pasangSnapCss,namaFile};
+function namaFile(s){return gmsJudul(s)+'.pdf';}
+window.gmsJudul=gmsJudul;
+window.hpPdf={hp,buat,tawarkan,pasangSnapCss,namaFile,gmsJudul};
 })();
 </script>
 
@@ -3831,9 +3836,11 @@ function cetakHalaman(id,btn){
     document.body.appendChild(st);   /* di akhir body supaya mengalahkan @page A4 bawaan POS */
     document.body.classList.add('hal-printing');
     if(hp)document.body.classList.add('hal-hp');
+    const judulLama=document.title;document.title=hpPdf.gmsJudul(judul);
     let selesai=false;
     const done=()=>{
       if(selesai)return;selesai=true;
+      document.title=judulLama;
       document.body.classList.remove('hal-printing','hal-hp');
       const e=$('cetakPage');if(e)e.remove();
       s.tandai.forEach(el=>el.classList.remove('prt-skip'));
