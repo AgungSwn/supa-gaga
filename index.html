@@ -387,6 +387,7 @@ window.addEventListener('unhandledrejection',function(e){t('Galat: '+((e.reason&
   <button class="navbtn" data-page="labarugi" onclick="showPage('labarugi')">Laba Rugi</button>
   <button class="navbtn" data-page="neraca" onclick="showPage('neraca')">Neraca</button>
   <button class="navbtn" data-page="komparasi" onclick="showPage('komparasi')">Komparasi</button>
+  <button class="navbtn" data-page="labamesin" onclick="showPage('labamesin')">Laba per Mesin</button>
   <button class="navbtn" data-page="opname" onclick="showPage('opname')">Opname Kas</button>
   <div class="navgroup">Database</div>
   <button class="navbtn" data-page="pelanggan" onclick="showPage('pelanggan')">Pelanggan</button>
@@ -485,6 +486,7 @@ window.addEventListener('unhandledrejection',function(e){t('Galat: '+((e.reason&
         <button class="hubitem" onclick="showPage('posting')">Neraca Saldo (Posting)<small>Saldo awal, mutasi, dan saldo akhir semua akun</small></button>
         <button class="hubitem" onclick="showPage('bukubesar')">Buku Besar<small>Mutasi satu akun dengan saldo berjalan</small></button>
         <button class="hubitem" onclick="showPage('komparasi')">Komparasi<small>Laba rugi per bulan dalam satu tahun</small></button>
+        <button class="hubitem" data-page="labamesin" onclick="showPage('labamesin')">Laba per Mesin<small>Harga jual, HPP, laba kotor, dan dividen tiap mesin</small></button>
         <button class="hubitem" onclick="showPage('opname')">Opname Kas<small>Cocokkan saldo buku dengan uang fisik</small></button>
       </div>
     </section>
@@ -524,6 +526,13 @@ window.addEventListener('unhandledrejection',function(e){t('Galat: '+((e.reason&
       <div class="panel"><div class="periodebox" data-p="lr" data-fn="loadLabaRugi"></div>
         <label class="check"><input type="checkbox" id="lrZero" onchange="renderLR()"> Tampilkan akun bernilai nol</label></div>
       <div id="lrBody"></div>
+    </section>
+
+    <!-- ================= LABA PER MESIN ================= -->
+    <section id="page-labamesin" class="page">
+      <button class="backlink" type="button" onclick="showPage('laporan')">← Laporan</button>
+      <h1 class="heading">Laba per Mesin</h1><p class="subtitle" id="lmSub">Harga jual, HPP, laba kotor, dan pembagian dividen tiap mesin yang dirakit.</p>
+      <div id="lmBody"></div>
     </section>
 
     <!-- ================= NERACA ================= -->
@@ -698,8 +707,8 @@ function rpc(fn,args,ok,fail){
 }
 
 /* ============ Navigasi ============ */
-const GROUP={dashboard:'dashboard',input:'input',jurnal:'jurnal',laporan:'laporan',bukubesar:'laporan',posting:'laporan',labarugi:'laporan',neraca:'laporan',komparasi:'laporan',opname:'laporan',lainnya:'lainnya',pemakaian:'jurnal',stok:'jurnal',pelanggan:'lainnya',supplier:'lainnya',karyawan:'lainnya',akun:'lainnya',operator:'lainnya',user:'lainnya',profil:'lainnya',sistem:'lainnya'};
-const TITLE={dashboard:'Dashboard',input:'Input Jurnal',jurnal:'Daftar Jurnal',laporan:'Laporan',bukubesar:'Buku Besar',posting:'Neraca Saldo',labarugi:'Laba Rugi',neraca:'Neraca',komparasi:'Komparasi',opname:'Opname Kas',lainnya:'Lainnya',pemakaian:'Pemakaian Sparepart',stok:'Stok Sparepart',pelanggan:'Pelanggan',supplier:'Supplier',karyawan:'Karyawan',akun:'Kode Akun',operator:'Operator (OPR)',user:'Pengguna',profil:'Profil Usaha',sistem:'Informasi'};
+const GROUP={dashboard:'dashboard',input:'input',jurnal:'jurnal',laporan:'laporan',bukubesar:'laporan',posting:'laporan',labarugi:'laporan',neraca:'laporan',komparasi:'laporan',labamesin:'laporan',opname:'laporan',lainnya:'lainnya',pemakaian:'jurnal',stok:'jurnal',pelanggan:'lainnya',supplier:'lainnya',karyawan:'lainnya',akun:'lainnya',operator:'lainnya',user:'lainnya',profil:'lainnya',sistem:'lainnya'};
+const TITLE={dashboard:'Dashboard',input:'Input Jurnal',jurnal:'Daftar Jurnal',laporan:'Laporan',bukubesar:'Buku Besar',posting:'Neraca Saldo',labarugi:'Laba Rugi',neraca:'Neraca',komparasi:'Komparasi',labamesin:'Laba per Mesin',opname:'Opname Kas',lainnya:'Lainnya',pemakaian:'Pemakaian Sparepart',stok:'Stok Sparepart',pelanggan:'Pelanggan',supplier:'Supplier',karyawan:'Karyawan',akun:'Kode Akun',operator:'Operator (OPR)',user:'Pengguna',profil:'Profil Usaha',sistem:'Informasi'};
 const LOADERS={
   dashboard:()=>loadDashboard(),
   input:()=>initInput(),
@@ -709,6 +718,7 @@ const LOADERS={
   labarugi:()=>initPeriodePage('lr',loadLabaRugi),
   neraca:()=>initNeraca(),
   komparasi:()=>initKomparasi(),
+  labamesin:()=>window.loadLabaMesin&&window.loadLabaMesin(),
   opname:()=>initOpname(),
   akun:()=>loadMaster('akun'),operator:()=>loadMaster('operator'),user:()=>loadMaster('user'),
   profil:()=>loadProfile(),
@@ -1532,7 +1542,7 @@ const A={peran:'',email:'',nama:''};
 const TK='gaga_sesi_supabase'; /* beda dari aplikasi lama supaya login keduanya tidak saling menimpa */
 const BOLEH={
   Operator:null,
-  Pemilik:['dashboard','jurnal','laporan','bukubesar','posting','labarugi','neraca','komparasi','opname','pemakaian','stok','lainnya','pelanggan','supplier','karyawan','akun','operator','user','profil','sistem'],
+  Pemilik:['dashboard','jurnal','laporan','bukubesar','posting','labarugi','neraca','komparasi','labamesin','opname','pemakaian','stok','lainnya','pelanggan','supplier','karyawan','akun','operator','user','profil','sistem'],
   Admin:['dashboard','input','jurnal','laporan','bukubesar','lainnya','pelanggan','sistem']
 };
 function boleh(p){const l=BOLEH[A.peran];return !!A.peran&&(l===null||l.indexOf(p)>=0);}
@@ -1886,6 +1896,7 @@ html,body,button,input,select,textarea,table,th,td{font-family:var(--font)}
 .navbtn[data-page=labarugi]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M3%2017l6-6%204%204%208-8'/%3E%3Cpath%20d='M15%207h6v6'/%3E%3C/svg%3E")}
 .navbtn[data-page=neraca]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M12%203v18M5%207h14'/%3E%3Cpath%20d='M5%207l-3%207a3%203%200%200%200%206%200zM19%207l-3%207a3%203%200%200%200%206%200z'/%3E%3C/svg%3E")}
 .navbtn[data-page=komparasi]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M5%2021V10M12%2021V4M19%2021v-7'/%3E%3C/svg%3E")}
+.navbtn[data-page=labamesin]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Crect%20x='3'%20y='8'%20width='18'%20height='12'%20rx='2'/%3E%3Cpath%20d='M7%208V5h10v3M7%2014h4M15%2013l2%202%203-4'/%3E%3C/svg%3E")}
 .navbtn[data-page=opname]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Crect%20x='2'%20y='6'%20width='20'%20height='13'%20rx='2'/%3E%3Cpath%20d='M2%2010h20M16%2014.5h2'/%3E%3C/svg%3E")}
 .navbtn[data-page=pemakaian]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M14.7%206.3a4%204%200%200%200-5.4%205.4L3%2018l3%203%206.3-6.3a4%204%200%200%200%205.4-5.4l-2.5%202.5-2.4-.6-.6-2.4z'/%3E%3C/svg%3E")}
 .navbtn[data-page=stok]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M21%208l-9-5-9%205v8l9%205%209-5z'/%3E%3Cpath%20d='M3%208l9%205%209-5M12%2013v8'/%3E%3C/svg%3E")}
@@ -2187,7 +2198,7 @@ body.r-admin .dh-comp{display:none}
 <script>
 // TAMBAHAN BARU: penanda build tampilan, untuk memastikan HP & PC memuat file yang sama
 (function(){var v=document.getElementById('version');if(!v||!v.parentNode||document.getElementById('buildTag'))return;
-var t=document.createElement('span');t.id='buildTag';t.className='userlabel';t.textContent='UI 05/12-e · Supabase';v.parentNode.insertAdjacentElement('afterend',t);})();
+var t=document.createElement('span');t.id='buildTag';t.className='userlabel';t.textContent='UI 05/12-f · Supabase';v.parentNode.insertAdjacentElement('afterend',t);})();
 </script>
 
 <style id="headerHP">
@@ -3235,6 +3246,125 @@ window.posWa=function(){
 })();
 </script>
 
+
+
+<!-- ======================= LAPORAN LABA PER MESIN ======================= -->
+<style>
+#lmBody .lm-tbl tr.lm-row{cursor:pointer}
+#lmBody .lm-tbl tr.lm-row:hover td{background:#f8ebe5}
+#lmBody .lm-st{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;background:#f3e0d8;color:#62202f}
+#lmBody .lm-st.Terjual{background:#dff3e6;color:#0b7a35}
+#lmBody .lm-st.Batal{background:#f3f3f3;color:#888}
+#lmBody .neg{color:#b3261e}
+#lmBody .srow.sub{font-size:.92em;color:#62202f}
+#lmBody .srow.sub .sn{padding-left:18px}
+#lmBody .lm-info{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+@media(max-width:760px){#lmBody .lm-info{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#lmBody .lm-info div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+#lmBody .lm-info small{display:block;color:var(--muted);font-size:11.5px}
+#lmBody .lm-info b{font-size:14px}
+#lmBody .lm-note{font-size:12.5px;color:var(--muted);margin:8px 2px}
+</style>
+<script id="labaMesinJs">
+(function(){
+'use strict';
+const RPC_URL='https://gcbzopmsngdhznkheaui.supabase.co/rest/v1/rpc/laba_mesin';
+const APIKEY='sb_publishable_29t3A7xi3co6o1_PnU-Ilg__ow3qWyg';
+const BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+let DATA=null,PILIH='';
+const $=id=>document.getElementById(id);
+const e=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nfmt=v=>{const n=Math.round(Number(v)||0);return n===0?'-':(n<0?'-':'')+new Intl.NumberFormat('id-ID').format(Math.abs(n));};
+const rpx=v=>{const n=Math.round(Number(v)||0);return (n<0?'-Rp ':'Rp ')+new Intl.NumberFormat('id-ID').format(Math.abs(n));};
+const tgl=v=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||'');return m?`${+m[3]} ${BLN[+m[2]-1]} ${m[1]}`:'';};
+const bln=v=>{const m=/^(\d{4})-(\d{2})$/.exec(v||'');return m?`${BLN[+m[2]-1]} ${m[1]}`:v;};
+const periode=m=>m.mulai?(tgl(m.mulai)+' – '+(m.selesai?tgl(m.selesai):'sekarang')):'-';
+const bz=(on)=>{try{if(typeof busy==='function')busy(on);}catch(x){}};
+
+window.loadLabaMesin=function(){
+  bz(true);
+  fetch(RPC_URL,{method:'POST',headers:{'Content-Type':'application/json','apikey':APIKEY},body:JSON.stringify({p_token:window.SESI_TOKEN||''})})
+  .then(r=>r.json().then(j=>({ok:r.ok,j})))
+  .then(({ok,j})=>{
+    bz(false);
+    if(!ok){const m=(j&&j.message)||'Gagal memuat laporan.';
+      if(/SESI_HABIS/.test(m)&&window.sesiHabis){window.sesiHabis();return;}
+      $('lmBody').innerHTML='<div class="panel"><p class="muted">'+e(m)+'</p></div>';return;}
+    DATA=j;render();
+  })
+  .catch(err=>{bz(false);$('lmBody').innerHTML='<div class="panel"><p class="muted">Gagal memuat: '+e(err&&err.message||err)+'</p></div>';});
+};
+
+function render(){if(PILIH&&DATA.mesin.some(m=>m.kode===PILIH))renderDetail(PILIH);else renderDaftar();}
+
+function renderDaftar(){
+  PILIH='';
+  const L=DATA.mesin||[];
+  const sum=f=>L.reduce((a,m)=>a+(Number(m[f])||0),0);
+  $('lmSub').textContent='Harga jual, HPP, laba kotor, dan pembagian dividen tiap mesin yang dirakit.';
+  const rows=L.map(m=>`<tr class="lm-row" onclick="lmBuka('${e(m.kode)}')">
+    <td data-label="Mesin"><b>${e(m.nama)}</b><br><small class="muted">${e(m.kode)}${m.pembeli?' · '+e(m.pembeli):''}</small></td>
+    <td data-label="Periode">${e(periode(m))}</td>
+    <td data-label="Status"><span class="lm-st ${e(m.status)}">${e(m.status||'-')}</span></td>
+    <td class="num" data-label="Harga jual">${nfmt(m.jual)}</td>
+    <td class="num" data-label="Total HPP">${nfmt(m.hpp)}</td>
+    <td class="num${m.laba<0?' neg':''}" data-label="Laba kotor"><b>${nfmt(m.laba)}</b></td></tr>`).join('');
+  const tm=(DATA.tanpaMesin||[]);
+  $('lmBody').innerHTML=`
+    <div class="cards">
+      <div class="card"><div class="label">Jumlah mesin</div><div class="value">${L.length}</div></div>
+      <div class="card"><div class="label">Total harga jual</div><div class="value">${nfmt(sum('jual'))}</div></div>
+      <div class="card"><div class="label">Total HPP</div><div class="value">${nfmt(sum('hpp'))}</div></div>
+      <div class="card"><div class="label">Total laba kotor</div><div class="value">${nfmt(sum('laba'))}</div></div>
+    </div>
+    <div class="panel"><div class="tablewrap"><table class="lm-tbl"><thead><tr><th>Mesin</th><th>Periode</th><th>Status</th><th class="num">Harga jual</th><th class="num">Total HPP</th><th class="num">Laba kotor</th></tr></thead>
+      <tbody>${rows||'<tr><td colspan="6" class="empty">Belum ada mesin. Tambahkan di sheet "Mesin" aplikasi GAS.</td></tr>'}</tbody></table></div>
+      <p class="lm-note no-print">Klik satu mesin untuk melihat rincian HPP dan pembagian dividen. Data mengikuti aplikasi GAS (diperbarui tiap 10 menit).</p>
+      ${tm.length?`<p class="lm-note">Kode mesin di jurnal yang belum ada di daftar mesin: <b>${tm.map(e).join(', ')}</b>.</p>`:''}
+    </div>`;
+}
+
+window.lmBuka=function(k){PILIH=k;renderDetail(k);window.scrollTo(0,0);};
+window.lmDaftar=function(){PILIH='';renderDaftar();window.scrollTo(0,0);};
+
+function renderDetail(k){
+  const m=DATA.mesin.find(x=>x.kode===k);if(!m){renderDaftar();return;}
+  const P=Number(DATA.persen)||25,div=Math.round(m.laba*P/100),sisa=m.laba-div;
+  const tk=m.tkLangsung+m.tkAlokasi;
+  const r=(lbl,v,cls)=>`<div class="srow nopct${cls?' '+cls:''}"><span class="sk"></span><span class="sn">${lbl}</span><span class="sv${v<0?' neg':''}">${nfmt(v)}</span></div>`;
+  const t=(lbl,v,cls)=>`<div class="srow nopct ${cls||'tot'}"><span></span><span>${lbl}</span><span class="sv${v<0?' neg':''}">${cls==='big'?rpx(v):nfmt(v)}</span></div>`;
+  $('lmSub').textContent=m.nama+(m.pembeli?' · '+m.pembeli:'');
+  const rin=(m.rincian||[]).map(x=>`<tr><td data-label="Tanggal">${e(tgl(x.tgl))}</td><td data-label="Jurnal">${e(x.id)}</td><td data-label="Akun">${e(x.akun)} ${e(x.namaAkun||'')}</td><td data-label="Keterangan">${e(x.ket)}${x.bagi>1?` <small class="muted">(dibagi ${x.bagi})</small>`:''}</td><td data-label="Kategori">${e(x.kat)}</td><td class="num" data-label="Nilai">${nfmt(x.nilai)}</td></tr>`).join('');
+  const alo=(m.alokasi||[]).map(x=>`<tr><td data-label="Bulan">${e(bln(x.bln))}</td><td class="num" data-label="Bagian mesin ini">${nfmt(x.nilai)}</td></tr>`).join('');
+  $('lmBody').innerHTML=`
+    <div class="actions no-print" style="margin:0 0 10px"><button type="button" class="btn secondary sm" onclick="lmDaftar()">← Semua mesin</button></div>
+    <div class="lm-info">
+      <div><small>Nama mesin</small><b>${e(m.nama)}</b></div>
+      <div><small>Pembeli</small><b>${e(m.pembeli||'-')}</b></div>
+      <div><small>Periode rakit</small><b>${e(periode(m))}</b></div>
+      <div><small>Status</small><b>${e(m.status||'-')}</b></div>
+    </div>
+    <div class="stmt">
+      ${r('Harga Jual',m.jual)}
+      <div class="shead">Harga Pokok (HPP)</div>
+      ${r('HPP Mesin Inti',m.inti)}
+      ${r('HPP Sparepart Tambahan',m.spare)}
+      ${r('HPP Tenaga Kerja',tk)}
+      ${r('Teknisi borongan / langsung',m.tkLangsung,'sub')}
+      ${r('Teknisi tetap &amp; operasional (alokasi)',m.tkAlokasi,'sub')}
+      ${r('HPP Lain-lain',m.lain)}
+      ${t('TOTAL HPP',m.hpp)}
+      ${t('LABA KOTOR',m.laba,'big')}
+      ${r('Dividen dibagi ke Pemilik ('+P+'%)',div)}
+      ${r('Sisa Laba ('+(100-P)+'%)',sisa)}
+    </div>
+    ${m.catatan?`<p class="lm-note">Catatan: ${e(m.catatan)}</p>`:''}
+    <div class="panel"><h3>Rincian jurnal (${(m.rincian||[]).length})</h3><div class="tablewrap"><table><thead><tr><th>Tanggal</th><th>Jurnal</th><th>Akun</th><th>Keterangan</th><th>Kategori</th><th class="num">Nilai</th></tr></thead><tbody>${rin||'<tr><td colspan="6" class="empty">Belum ada jurnal untuk mesin ini.</td></tr>'}</tbody></table></div></div>
+    ${alo?`<div class="panel"><h3>Alokasi teknisi tetap &amp; operasional per bulan</h3><div class="tablewrap"><table><thead><tr><th>Bulan</th><th class="num">Bagian mesin ini</th></tr></thead><tbody>${alo}</tbody></table></div>
+      <p class="lm-note">Gaji teknisi tetap (akun 605) dan biaya 602 tanpa kode mesin, dibagi rata ke mesin yang sedang dirakit di bulan itu.</p></div>`:''}`;
+}
+})();
+</script>
 
 <!-- ======================= PDF VERSI HP (dibuat di perangkat, tidak lewat dialog cetak) ======================= -->
 <style id="hpPdfCss">
