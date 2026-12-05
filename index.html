@@ -2198,7 +2198,7 @@ body.r-admin .dh-comp{display:none}
 <script>
 // TAMBAHAN BARU: penanda build tampilan, untuk memastikan HP & PC memuat file yang sama
 (function(){var v=document.getElementById('version');if(!v||!v.parentNode||document.getElementById('buildTag'))return;
-var t=document.createElement('span');t.id='buildTag';t.className='userlabel';t.textContent='UI 05/12-l · Supabase';v.parentNode.insertAdjacentElement('afterend',t);})();
+var t=document.createElement('span');t.id='buildTag';t.className='userlabel';t.textContent='UI 05/12-m · Supabase';v.parentNode.insertAdjacentElement('afterend',t);})();
 </script>
 
 <style id="headerHP">
@@ -3278,7 +3278,7 @@ window.posWa=function(){
 const RPC_URL='https://gcbzopmsngdhznkheaui.supabase.co/rest/v1/rpc/laba_mesin';
 const APIKEY='sb_publishable_29t3A7xi3co6o1_PnU-Ilg__ow3qWyg';
 const BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
-let DATA=null,PILIH='';
+let DATA=null,PILIH=(/^#labamesin\/(MSN-[0-9]+)/i.exec(location.hash)||[])[1]||'';
 const $=id=>document.getElementById(id);
 const e=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const nfmt=v=>{const n=Math.round(Number(v)||0);return n===0?'-':(n<0?'-':'')+new Intl.NumberFormat('id-ID').format(Math.abs(n));};
@@ -3332,8 +3332,8 @@ function renderDaftar(){
     </div>`;
 }
 
-window.lmBuka=function(k){PILIH=k;renderDetail(k);window.scrollTo(0,0);};
-window.lmDaftar=function(){PILIH='';renderDaftar();window.scrollTo(0,0);};
+window.lmBuka=function(k){PILIH=k;try{history.replaceState(null,'','#labamesin/'+k);}catch(x){}renderDetail(k);window.scrollTo(0,0);};
+window.lmDaftar=function(){PILIH='';try{history.replaceState(null,'','#labamesin');}catch(x){}renderDaftar();window.scrollTo(0,0);};
 
 function renderDetail(k){
   const m=DATA.mesin.find(x=>x.kode===k);if(!m){renderDaftar();return;}
@@ -4475,6 +4475,31 @@ body{color:var(--text)}
 .subtitle,.muted,.label,.card .label,small.muted{color:var(--muted)!important}
 th{color:#3d2a27!important}
 </style>
+<script id="ingatHalaman">
+/* Refresh tetap di halaman yang sama: halaman aktif disimpan di alamat (#nama-halaman) */
+(function(){
+  const awal=(location.hash||'').replace(/^#/,'').split('/')[0];
+  const _sp=window.showPage;
+  window.showPage=function(p){
+    const r=_sp.apply(this,arguments);
+    try{if(document.getElementById('page-'+p)&&document.getElementById('page-'+p).classList.contains('active')){
+      const h=p==='dashboard'?'':'#'+p;
+      if(!(p==='labamesin'&&/^#labamesin\//.test(location.hash)))history.replaceState(null,'',location.pathname+location.search+h);
+    }}catch(x){}
+    return r;
+  };
+  if(!awal||awal==='dashboard'||!document.getElementById('page-'+awal))return;
+  let n=0;
+  const coba=()=>{
+    if(typeof A!=='undefined'&&A.peran){
+      if(typeof boleh!=='function'||boleh(awal))window.showPage(awal);
+      return;
+    }
+    if(++n<150)setTimeout(coba,200); /* tunggu sesi/login maks 30 detik */
+  };
+  window.addEventListener('load',()=>setTimeout(coba,50));
+})();
+</script>
 </body>
 </html>
  
