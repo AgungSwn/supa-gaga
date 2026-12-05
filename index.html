@@ -2198,7 +2198,7 @@ body.r-admin .dh-comp{display:none}
 <script>
 // TAMBAHAN BARU: penanda build tampilan, untuk memastikan HP & PC memuat file yang sama
 (function(){var v=document.getElementById('version');if(!v||!v.parentNode||document.getElementById('buildTag'))return;
-var t=document.createElement('span');t.id='buildTag';t.className='userlabel';t.textContent='UI 05/12-f · Supabase';v.parentNode.insertAdjacentElement('afterend',t);})();
+var t=document.createElement('span');t.id='buildTag';t.className='userlabel';t.textContent='UI 05/12-g · Supabase';v.parentNode.insertAdjacentElement('afterend',t);})();
 </script>
 
 <style id="headerHP">
@@ -3300,22 +3300,23 @@ function render(){if(PILIH&&DATA.mesin.some(m=>m.kode===PILIH))renderDetail(PILI
 function renderDaftar(){
   PILIH='';
   const L=DATA.mesin||[];
-  const sum=f=>L.reduce((a,m)=>a+(Number(m[f])||0),0);
+  const T=L.filter(m=>m.status==='Terjual');
+  const sum=f=>T.reduce((a,m)=>a+(Number(m[f])||0),0);
   $('lmSub').textContent='Harga jual, HPP, laba kotor, dan pembagian dividen tiap mesin yang dirakit.';
   const rows=L.map(m=>`<tr class="lm-row" onclick="lmBuka('${e(m.kode)}')">
-    <td data-label="Mesin"><b>${e(m.nama)}</b><br><small class="muted">${e(m.kode)}${m.pembeli?' · '+e(m.pembeli):''}</small></td>
+    <td data-label="Mesin"><b>${e(m.nama)}</b><br><small class="muted">${e(m.kode)}${m.pembeli?' · '+e(m.pembeli):''}${m.pemilik&&m.pemilik!=='Gaganatama'?' · aset '+e(m.pemilik):''}</small></td>
     <td data-label="Periode">${e(periode(m))}</td>
     <td data-label="Status"><span class="lm-st ${e(m.status)}">${e(m.status||'-')}</span></td>
-    <td class="num" data-label="Harga jual">${nfmt(m.jual)}</td>
+    <td class="num" data-label="Harga jual">${m.status==='Terjual'||m.kontrak?nfmt(m.jual):'<small class="muted">DP '+nfmt(m.diterima)+'</small>'}</td>
     <td class="num" data-label="Total HPP">${nfmt(m.hpp)}</td>
-    <td class="num${m.laba<0?' neg':''}" data-label="Laba kotor"><b>${nfmt(m.laba)}</b></td></tr>`).join('');
+    <td class="num${m.laba<0&&m.status==='Terjual'?' neg':''}" data-label="Laba kotor">${m.status==='Terjual'?'<b>'+nfmt(m.laba)+'</b>':'<small class="muted">belum terjual</small>'}</td></tr>`).join('');
   const tm=(DATA.tanpaMesin||[]);
   $('lmBody').innerHTML=`
     <div class="cards">
-      <div class="card"><div class="label">Jumlah mesin</div><div class="value">${L.length}</div></div>
-      <div class="card"><div class="label">Total harga jual</div><div class="value">${nfmt(sum('jual'))}</div></div>
-      <div class="card"><div class="label">Total HPP</div><div class="value">${nfmt(sum('hpp'))}</div></div>
-      <div class="card"><div class="label">Total laba kotor</div><div class="value">${nfmt(sum('laba'))}</div></div>
+      <div class="card"><div class="label">Mesin terjual / total</div><div class="value">${T.length} / ${L.length}</div></div>
+      <div class="card"><div class="label">Harga jual (terjual)</div><div class="value">${nfmt(sum('jual'))}</div></div>
+      <div class="card"><div class="label">HPP (terjual)</div><div class="value">${nfmt(sum('hpp'))}</div></div>
+      <div class="card"><div class="label">Laba kotor (terjual)</div><div class="value">${nfmt(sum('laba'))}</div></div>
     </div>
     <div class="panel"><div class="tablewrap"><table class="lm-tbl"><thead><tr><th>Mesin</th><th>Periode</th><th>Status</th><th class="num">Harga jual</th><th class="num">Total HPP</th><th class="num">Laba kotor</th></tr></thead>
       <tbody>${rows||'<tr><td colspan="6" class="empty">Belum ada mesin. Tambahkan di sheet "Mesin" aplikasi GAS.</td></tr>'}</tbody></table></div>
@@ -3329,7 +3330,8 @@ window.lmDaftar=function(){PILIH='';renderDaftar();window.scrollTo(0,0);};
 
 function renderDetail(k){
   const m=DATA.mesin.find(x=>x.kode===k);if(!m){renderDaftar();return;}
-  const P=Number(DATA.persen)||25,div=Math.round(m.laba*P/100),sisa=m.laba-div;
+  const P=Number(DATA.persen)||25,jual=m.status==='Terjual'||m.kontrak,div=jual?Math.round(m.laba*P/100):0,sisa=jual?m.laba-div:0;
+  const luar=(v)=>v?` <small class="muted">(termasuk ${nfmt(v)} di luar buku)</small>`:'';
   const tk=m.tkLangsung+m.tkAlokasi;
   const r=(lbl,v,cls)=>`<div class="srow nopct${cls?' '+cls:''}"><span class="sk"></span><span class="sn">${lbl}</span><span class="sv${v<0?' neg':''}">${nfmt(v)}</span></div>`;
   const t=(lbl,v,cls)=>`<div class="srow nopct ${cls||'tot'}"><span></span><span>${lbl}</span><span class="sv${v<0?' neg':''}">${cls==='big'?rpx(v):nfmt(v)}</span></div>`;
@@ -3341,22 +3343,21 @@ function renderDetail(k){
     <div class="lm-info">
       <div><small>Nama mesin</small><b>${e(m.nama)}</b></div>
       <div><small>Pembeli</small><b>${e(m.pembeli||'-')}</b></div>
+      <div><small>Pemilik aset</small><b>${e(m.pemilik||'Gaganatama')}</b></div>
       <div><small>Periode rakit</small><b>${e(periode(m))}</b></div>
       <div><small>Status</small><b>${e(m.status||'-')}</b></div>
     </div>
     <div class="stmt">
-      ${r('Harga Jual',m.jual)}
+      ${m.kontrak?r('Harga Jual (kontrak)',m.kontrak)+r('Uang sudah diterima',m.diterima,'sub')+r('Piutang (belum dibayar)',m.kontrak-m.diterima,'sub'):(jual?r('Harga Jual',m.jual):r('Uang muka (DP) diterima',m.diterima))}
       <div class="shead">Harga Pokok (HPP)</div>
-      ${r('HPP Mesin Inti',m.inti)}
+      ${r('HPP Mesin Inti'+luar(m.intiLuar),m.inti)}
       ${r('HPP Sparepart Tambahan',m.spare)}
       ${r('HPP Tenaga Kerja',tk)}
-      ${r('Teknisi borongan / langsung',m.tkLangsung,'sub')}
+      ${r('Teknisi borongan / langsung'+luar(m.tkLuar),m.tkLangsung,'sub')}
       ${r('Teknisi tetap &amp; operasional (alokasi)',m.tkAlokasi,'sub')}
-      ${r('HPP Lain-lain',m.lain)}
+      ${r('HPP Lain-lain'+luar(m.lainLuar),m.lain)}
       ${t('TOTAL HPP',m.hpp)}
-      ${t('LABA KOTOR',m.laba,'big')}
-      ${r('Dividen dibagi ke Pemilik ('+P+'%)',div)}
-      ${r('Sisa Laba ('+(100-P)+'%)',sisa)}
+      ${jual?t('LABA KOTOR',m.laba,'big')+r('Dividen dibagi ke Pemilik ('+P+'%)',div)+r('Sisa Laba ('+(100-P)+'%)',sisa):'<div class="srow nopct"><span></span><span class="sn muted">Laba dihitung setelah mesin terjual (isi Harga_Jual / status Terjual di sheet Mesin).</span><span></span></div>'}
     </div>
     ${m.catatan?`<p class="lm-note">Catatan: ${e(m.catatan)}</p>`:''}
     <div class="panel"><h3>Rincian jurnal (${(m.rincian||[]).length})</h3><div class="tablewrap"><table><thead><tr><th>Tanggal</th><th>Jurnal</th><th>Akun</th><th>Keterangan</th><th>Kategori</th><th class="num">Nilai</th></tr></thead><tbody>${rin||'<tr><td colspan="6" class="empty">Belum ada jurnal untuk mesin ini.</td></tr>'}</tbody></table></div></div>
