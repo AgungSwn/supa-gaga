@@ -2198,7 +2198,7 @@ body.r-admin .dh-comp{display:none}
 <script>
 // TAMBAHAN BARU: penanda build tampilan, untuk memastikan HP & PC memuat file yang sama
 (function(){var v=document.getElementById('version');if(!v||!v.parentNode||document.getElementById('buildTag'))return;
-var t=document.createElement('span');t.id='buildTag';t.className='userlabel';t.textContent='UI 05/12-h · Supabase';v.parentNode.insertAdjacentElement('afterend',t);})();
+var t=document.createElement('span');t.id='buildTag';t.className='userlabel';t.textContent='UI 05/12-i · Supabase';v.parentNode.insertAdjacentElement('afterend',t);})();
 </script>
 
 <style id="headerHP">
@@ -4426,6 +4426,41 @@ document.addEventListener('keydown',ev=>{
   })(window.saveMaster);
 })();
 </script>
+
+<!-- ======================= KETERBACAAN TEMA KORAL (teks lebih jelas, latar tidak silau) ======================= -->
+<style id="temaKoralJelas">
+:root{--text:#1f1513;--muted:#5f4c49;--deep:#874a41}
+body{color:var(--text)}
+/* sidebar & menu bawah: latar sedikit lebih dalam, teks putih tegas */
+.sidebar{background:linear-gradient(180deg,#874a41,#7c433b)!important}
+.sidebar .navbtn{color:#fff!important;font-weight:600}
+.sidebar .navbtn:not(.active):hover{background:rgba(255,255,255,.12)!important}
+.sidebar .navbtn.active{color:#6e3a33!important;font-weight:700}
+.sidebar .navgroup{color:rgba(255,255,255,.78)!important;border-color:rgba(255,255,255,.22)!important}
+.brand,.brand b{color:#fff!important}
+.brand small{color:rgba(255,255,255,.86)!important}
+.sidebar,.topbar,.bottomnav{text-shadow:0 1px 1px rgba(60,20,15,.22)}
+.sidebar .navbtn.active{text-shadow:none}
+@media(max-width:760px){
+  .bottomnav{background:#874a41!important}
+  .bn{color:#fff!important;opacity:.92}
+  .bn.active{color:#6e3a33!important;opacity:1;text-shadow:none}
+}
+/* header */
+.topbar{background:radial-gradient(circle at 92% 0%,rgba(255,255,255,.12),rgba(255,255,255,0) 42%),linear-gradient(115deg,#7c433b 0%,#874a41 55%,#9a5c52 100%)!important}
+.topbar,.topbar *{color:#fff}
+.tb-eyebrow{color:rgba(255,255,255,.9)!important}
+.topbar a{color:#fff!important}
+/* kartu ringkasan dashboard */
+.dh-hero{background:radial-gradient(circle at 90% 8%,rgba(255,255,255,.14),rgba(255,255,255,0) 46%),linear-gradient(120deg,#7c433b 0%,#874a41 55%,#9a5c52 100%)!important;text-shadow:0 1px 1px rgba(60,20,15,.22)}
+.dh-hi,.dh-sub .subtitle{color:rgba(255,255,255,.92)!important}
+.dh-hero .badge{background:rgba(255,255,255,.18)!important;color:#fff!important;border-color:rgba(255,255,255,.35)!important;font-weight:600!important}
+.dh-hero .badge.ok{background:rgba(22,101,52,.55)!important;border-color:rgba(187,247,208,.6)!important;color:#fff!important}
+#page-dashboard>.btn-cetak{position:static;display:flex;width:max-content;margin:0 0 12px auto}
+/* teks isi lebih gelap */
+.subtitle,.muted,.label,.card .label,small.muted{color:var(--muted)!important}
+th{color:#3d2a27!important}
+</style>
 </body>
 </html>
  
