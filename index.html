@@ -868,6 +868,25 @@ function askBatal(id){
 }
 
 /* ============ Buku besar ============ */
+/* Klik akun di Laba Rugi / Neraca -> Buku Besar akun itu, periode sama */
+function bbKlik(kode,dari,sampai){
+  if(!kode)return '';
+  const a=s=>String(s||'').replace(/[^0-9A-Za-z_.-]/g,'');
+  return `role="link" tabindex="0" title="Buka Buku Besar akun ${a(kode)}" onclick="bukaBB('${a(kode)}','${a(dari)}','${a(sampai)}')" onkeydown="if(event.key==='Enter')bukaBB('${a(kode)}','${a(dari)}','${a(sampai)}')"`;
+}
+window.bukaBB=function(kode,dari,sampai){
+  showPage('bukubesar');
+  ensureForm(f=>{
+    const sel=$('bbAkun');
+    if(!sel.options.length)sel.innerHTML=opts(f.akunSemua||f.akun,x=>x.Kode_Akun,akunLabel,'-- Pilih akun --');
+    sel.value=kode;
+    sel.dispatchEvent(new Event('change',{bubbles:true}));
+    if(dari)$('bbDari').value=dari;
+    if(sampai)$('bbSampai').value=sampai;
+    if(!$('bbDari').value)setPeriode('bb','bulanini');
+    if(sel.value===kode)loadBukuBesar();else notice('Akun '+kode+' tidak ditemukan di daftar akun.',true);
+  });
+};
 function initBB(){
   ensureForm(f=>{
     if(!$('bbAkun').options.length)$('bbAkun').innerHTML=opts(f.akunSemua||f.akun,x=>x.Kode_Akun,akunLabel,'-- Pilih akun --');
@@ -915,7 +934,7 @@ function loadLabaRugi(){
 }
 function renderLR(){
   const r=state.lr;if(!r)return;const z=$('lrZero').checked;
-  const row=x=>`<div class="srow"><span class="sk">${esc(x.kode)}</span><span class="sn">${esc(x.nama)}</span><span class="sv">${fmt(x.jumlah)}</span><span class="sp">${pct(x.persen)}</span></div>`;
+  const row=x=>`<div class="srow klik" ${bbKlik(x.kode,$('lrDari').value,$('lrSampai').value)}><span class="sk">${esc(x.kode)}</span><span class="sn">${esc(x.nama)}</span><span class="sv">${fmt(x.jumlah)}</span><span class="sp">${pct(x.persen)}</span></div>`;
   const keep=x=>z||Math.round(x.jumlah)!==0;
   const tot=(lbl,v,p,cls)=>`<div class="srow tot${cls?' '+cls:''}"><span></span><span>${lbl}</span><span class="sv">${fmt(v)}</span><span class="sp">${p}</span></div>`;
   const kosong='<div class="srow"><span></span><span class="sn muted">Tidak ada transaksi</span><span></span><span></span></div>';
@@ -947,13 +966,14 @@ function setNeraca(m){
 function loadNeraca(){rpc('getNeraca',[$('nrSampai').value],r=>{state.nr=r;renderNeraca();});}
 function renderNeraca(){
   const r=state.nr;if(!r)return;const z=$('nrZero').checked;
-  const row=x=>`<div class="srow nopct"><span class="sk">${esc(x.kode)}</span><span class="sn">${esc(x.nama)}</span><span class="sv">${fmt(x.nilai)}</span></div>`;
+  const awalTh=String(r.sampai||$('nrSampai').value||state.hariIni).slice(0,4)+'-01-01';
+  const row=x=>`<div class="srow nopct klik" ${bbKlik(x.kode,awalTh,$('nrSampai').value)}><span class="sk">${esc(x.kode)}</span><span class="sn">${esc(x.nama)}</span><span class="sv">${fmt(x.nilai)}</span></div>`;
   const keep=x=>z||Math.round(x.nilai)!==0;
   const tot=(lbl,v)=>`<div class="srow nopct tot"><span></span><span>${lbl}</span><span class="sv">${fmt(v)}</span></div>`;
   /* Akumulasi penyusutan (AP) ditaruh di bawah akun yang disusutkan, lalu ditampilkan nilai bukunya.
      Pasangan dicari dari nama: "AP PERALATAN KANTOR" / "AKUMULASI PENYUSUTAN PERALATAN KANTOR" -> "PERALATAN KANTOR". */
   const stripAP=s=>String(s||'').toUpperCase().replace(/^(AKUMULASI\s+PENYUSUTAN|AKUMULASI|AKUM\.?|A\.?P\.?)\s+/,'').replace(/\s+/g,' ').trim();
-  const rowAP=x=>`<div class="srow nopct ap"><span class="sk">${esc(x.kode)}</span><span class="sn">${esc(x.nama)}</span><span class="sv">${fmt(x.nilai)}</span></div>`;
+  const rowAP=x=>`<div class="srow nopct ap klik" ${bbKlik(x.kode,awalTh,$('nrSampai').value)}><span class="sk">${esc(x.kode)}</span><span class="sn">${esc(x.nama)}</span><span class="sv">${fmt(x.nilai)}</span></div>`;
   const rowNB=(x,v)=>`<div class="srow nopct nb"><span></span><span class="sn">Nilai buku ${esc(x.nama)}</span><span class="sv">${fmt(v)}</span></div>`;
   const pakai=new Set();
   let tetapHtml='';
@@ -2198,7 +2218,7 @@ body.r-admin .dh-comp{display:none}
 <script>
 // TAMBAHAN BARU: penanda build tampilan, untuk memastikan HP & PC memuat file yang sama
 (function(){var v=document.getElementById('version');if(!v||!v.parentNode||document.getElementById('buildTag'))return;
-var t=document.createElement('span');t.id='buildTag';t.className='userlabel';t.textContent='UI 26/12-a · Supabase';v.parentNode.insertAdjacentElement('afterend',t);})();
+var t=document.createElement('span');t.id='buildTag';t.className='userlabel';t.textContent='UI 31/12-a · Supabase';v.parentNode.insertAdjacentElement('afterend',t);})();
 </script>
 
 <style id="headerHP">
@@ -4442,6 +4462,15 @@ document.addEventListener('keydown',ev=>{
 </script>
 
 <!-- ======================= KETERBACAAN TEMA KORAL (teks lebih jelas, latar tidak silau) ======================= -->
+<style id="klikAkunCss">
+.srow.klik{cursor:pointer;border-radius:6px;transition:background .12s}
+.srow.klik:hover,.srow.klik:focus-visible{background:rgba(74,54,40,.07);outline:none}
+.srow.klik:hover .sn,.srow.klik:focus-visible .sn{text-decoration:underline;text-underline-offset:3px;color:var(--deep)}
+.srow.klik .sn::after{content:' \203A';color:var(--muted);opacity:0;transition:opacity .12s}
+.srow.klik:hover .sn::after{opacity:1}
+@media print{.srow.klik .sn::after{display:none}}
+body.hal-printing .srow.klik .sn::after,body.hal-snap .srow.klik .sn::after{display:none}
+</style>
 <style id="temaKoralJelas">
 /* Tema Coklat tua -> abu-abu muda (UI 26/12) */
 :root{--text:#1e1813;--muted:#5a5048;--deep:#4a3628;--deep2:#5c4535;--lagoon:#7a5f4c;--lagoon-d:#5c4535}
